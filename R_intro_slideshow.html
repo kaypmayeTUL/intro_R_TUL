@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intro to Coding in R, Part I: The Fundamentals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tulane-green: #006747;
+            --tulane-blue: #418FDE;
+            --tulane-sky: #81B3D7;
+            --tulane-gold: #CBB778;
+            --light-bg: #F8F9FA;
+            --dark-text: #2C3E50;
+            --code-bg: #1E1E1E;
+            --success: #28A745;
+            --warning: #FFC107;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, var(--light-bg) 0%, #E8F4F8 100%);
+            color: var(--dark-text);
+            overflow-x: hidden;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, var(--tulane-green) 0%, var(--tulane-blue) 100%);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 103, 71, 0.3);
+        }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: white;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 65px;
+            left: 0;
+            height: 4px;
+            background: var(--tulane-gold);
+            transition: width 0.3s ease;
+            z-index: 999;
+            box-shadow: 0 0 10px var(--tulane-gold);
+        }
+
+        /* Slide Container */
+        .slide-container {
+            position: relative;
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 103, 71, 0.15);
+            animation: slideIn 0.5s ease;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography */
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--tulane-green);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 1.3rem;
+            color: var(--tulane-blue);
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .slide-number {
+            display: inline-block;
+            background: var(--tulane-green);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--tulane-green);
+            margin: 1.5rem 0 1rem;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            color: var(--tulane-blue);
+            margin: 1rem 0 0.5rem;
+            font-weight: 700;
+        }
+
+        p, li {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--code-bg);
+            color: #E8E8E8;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 2;
+            overflow-x: auto;
+            border-left: 4px solid var(--tulane-blue);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-block code {
+            display: block;
+            line-height: 2;
+        }
+
+        .code-line {
+            display: block;
+            margin: 0.3rem 0;
+        }
+
+        .code-comment {
+            color: #6A9955;
+            font-style: italic;
+        }
+
+        .code-keyword {
+            color: #569CD6;
+            font-weight: 600;
+        }
+
+        .code-string {
+            color: #CE9178;
+        }
+
+        .code-number {
+            color: #B5CEA8;
+        }
+
+        /* Interactive Activities */
+        .activity-box {
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFF4CC 100%);
+            border: 3px solid var(--tulane-gold);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            box-shadow: 0 8px 24px rgba(203, 183, 120, 0.2);
+        }
+
+        .activity-box::before {
+            content: "✨ TRY IT";
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: var(--tulane-gold);
+            color: var(--dark-text);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .activity-box h3 {
+            color: #B8860B;
+            margin-top: 0.5rem;
+        }
+
+        .interactive-input {
+            width: 100%;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px solid var(--tulane-blue);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .try-button {
+            background: var(--tulane-green);
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .try-button:hover {
+            background: var(--tulane-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(65, 143, 222, 0.4);
+        }
+
+        .output-box {
+            background: var(--light-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            border-left: 4px solid var(--success);
+            font-family: 'Courier New', monospace;
+            display: none;
+        }
+
+        .output-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Note Boxes */
+        .note-box {
+            background: linear-gradient(135deg, #E8F4F8 0%, #D4EAF7 100%);
+            border-left: 5px solid var(--tulane-blue);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(65, 143, 222, 0.15);
+        }
+
+        .note-box::before {
+            content: "📝 NOTE";
+            display: block;
+            color: var(--tulane-blue);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #E8F8F0 0%, #D1F2E1 100%);
+            border-left: 5px solid var(--success);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.15);
+        }
+
+        .tip-box::before {
+            content: "💡 TIP";
+            display: block;
+            color: var(--success);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 1rem;
+            z-index: 900;
+        }
+
+        .nav-btn {
+            width: 60px;
+            height: 60px;
+            background: var(--tulane-green);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 103, 71, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: var(--tulane-blue);
+            transform: scale(1.1);
+            box-shadow: 0 6px 24px rgba(65, 143, 222, 0.4);
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 700;
+            color: var(--tulane-green);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            z-index: 900;
+        }
+
+        /* Slide Menu */
+        .slide-menu {
+            position: fixed;
+            top: 80px;
+            right: -400px;
+            width: 400px;
+            height: calc(100vh - 80px);
+            background: white;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s ease;
+            z-index: 998;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .slide-menu.open {
+            right: 0;
+        }
+
+        .slide-menu h2 {
+            color: var(--tulane-green);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .menu-item {
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: var(--light-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: #E8F4F8;
+            border-left-color: var(--tulane-blue);
+            transform: translateX(5px);
+        }
+
+        .menu-item.current {
+            background: linear-gradient(90deg, var(--tulane-green), var(--tulane-blue));
+            color: white;
+            border-left-color: var(--tulane-gold);
+        }
+
+        .menu-item-number {
+            font-weight: 700;
+            color: var(--tulane-green);
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .menu-item.current .menu-item-number {
+            color: white;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: var(--tulane-green);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        td {
+            background: white;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #E8E8E8;
+        }
+
+        tr:hover td {
+            background: var(--light-bg);
+        }
+
+        /* Image Styles */
+        .slide-image {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            margin: 1.5rem 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide-title {
+                font-size: 2rem;
+            }
+
+            .slide {
+                padding: 2rem 1.5rem;
+            }
+
+            .navbar {
+                padding: 1rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+
+            .slide-menu {
+                width: 300px;
+                right: -300px;
+            }
+
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .nav-controls {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .slide-counter {
+                bottom: 20px;
+                left: 20px;
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">Tulane Library - R Introduction</a>
+        <div class="navbar-menu">
+            <button class="menu-btn" onclick="toggleMenu()">📚 Menu</button>
+            <button class="menu-btn" onclick="resetProgress()">🔄 Reset</button>
+        </div>
+    </nav>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Slide Container -->
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div style="text-align: center;">
+                <h1 class="slide-title" style="font-size: 4rem; margin-top: 3rem;">Intro to Coding in R</h1>
+                <p class="slide-subtitle" style="font-size: 2rem;">Part I: The Fundamentals</p>
+                <p style="font-size: 1.1rem; color: var(--dark-text); margin: 1.5rem 0; font-style: italic;">
+                    Based on content by Mike Ellis (he/him/his)<br>
+                    PhD Candidate, Ecology & Evolutionary Biology<br>
+                    Tulane University
+                </p>
+                <p style="font-size: 1.2rem; color: var(--tulane-green); font-weight: 700; margin: 2rem 0;">
+                    Presented by:<br>
+                    <span style="font-size: 1.3rem;">Kay P Maye</span><br>
+                    <span style="font-size: 1.1rem; font-weight: 600;">Scholarly Engagement Librarian</span><br>
+                    <span style="font-size: 1rem; font-weight: 400;">kmaye@tulane.edu</span>
+                </p>
+                <div style="margin-top: 3rem; padding: 2rem; background: linear-gradient(135deg, var(--tulane-green), var(--tulane-blue)); border-radius: 15px; color: white;">
+                    <p style="font-size: 1.2rem; font-weight: 600;">🎯 Learning Objectives</p>
+                    <ul style="text-align: left; max-width: 600px; margin: 1rem auto; font-size: 1.1rem;">
+                        <li>Install and navigate R & RStudio</li>
+                        <li>Create and manipulate objects</li>
+                        <li>Work with data frames</li>
+                        <li>Import, analyze, and export data</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Download R & RStudio -->
+        <div class="slide">
+            <span class="slide-number">Section 1</span>
+            <h1 class="slide-title">Download R & RStudio</h1>
+            
+            <p>Getting R and RStudio set up on your machine is straightforward. Follow these steps:</p>
+
+            <h3>Step 1: Download R</h3>
+            <ol>
+                <li>Go to <a href="https://cloud.r-project.org/" target="_blank" style="color: var(--tulane-blue); font-weight: 700;">https://cloud.r-project.org/</a></li>
+                <li>Click on your operating system (Windows/Mac/Linux)</li>
+                <li>For Windows: Click "base" then "Download R for Windows"</li>
+                <li>For Mac: Download the appropriate .pkg file for your system</li>
+                <li>Run the installer</li>
+            </ol>
+
+            <h3>Step 2: Download RStudio</h3>
+            <ol>
+                <li>Go to <a href="https://posit.co/download/rstudio-desktop/" target="_blank" style="color: var(--tulane-blue); font-weight: 700;">https://posit.co/download/rstudio-desktop/</a></li>
+                <li>Click "Download RStudio Desktop"</li>
+                <li>Run the installer</li>
+            </ol>
+
+            <div class="note-box">
+                RStudio is an Integrated Development Environment (IDE) that makes working with R much easier. Think of R as the engine and RStudio as the car's dashboard.
+            </div>
+        </div>
+
+        <!-- Slide 3: Navigating RStudio -->
+        <div class="slide">
+            <span class="slide-number">Section 2</span>
+            <h1 class="slide-title">Navigating RStudio</h1>
+            
+            <p>RStudio is divided into 4 movable panes:</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0;">
+                <div style="background: linear-gradient(135deg, #E8F4F8, #D4EAF7); padding: 1.5rem; border-radius: 12px; border-left: 5px solid var(--tulane-blue);">
+                    <h3 style="color: var(--tulane-blue); margin-top: 0;">📝 Source/Script Editor</h3>
+                    <p style="font-size: 1rem;">Where you write and save your R code. This is your workspace for creating scripts.</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #E8F8F0, #D1F2E1); padding: 1.5rem; border-radius: 12px; border-left: 5px solid var(--success);">
+                    <h3 style="color: var(--success); margin-top: 0;">💻 Console</h3>
+                    <p style="font-size: 1rem;">Where code is executed. You can type commands directly here or run them from your script.</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #FFF9E6, #FFF4CC); padding: 1.5rem; border-radius: 12px; border-left: 5px solid var(--tulane-gold);">
+                    <h3 style="color: #B8860B; margin-top: 0;">🗂️ Environment/History</h3>
+                    <p style="font-size: 1rem;">Shows all objects you've created and a history of commands you've run.</p>
+                </div>
+                <div style="background: linear-gradient(135deg, var(--light-bg), #E8E8E8); padding: 1.5rem; border-radius: 12px; border-left: 5px solid var(--tulane-green);">
+                    <h3 style="color: var(--tulane-green); margin-top: 0;">📊 Files/Plots/Packages</h3>
+                    <p style="font-size: 1rem;">File browser, plot viewer, package manager, and help documentation.</p>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>Personalize Your RStudio:</strong> Go to Tools → Global Options to customize colors, font size, and pane layout. A comfortable setup makes coding more enjoyable!
+            </div>
+        </div>
+
+        <!-- Slide 4: Console Calculator -->
+        <div class="slide">
+            <span class="slide-number">Section 3</span>
+            <h1 class="slide-title">Console Calculator</h1>
+            
+            <p>R can be used as a powerful calculator. Try typing these commands in the Console:</p>
+
+            <div class="code-block"><span class="code-comment"># Addition</span>
+5 + 3
+
+<span class="code-comment"># Subtraction</span>
+10 - 7
+
+<span class="code-comment"># Multiplication</span>
+4 * 6
+
+<span class="code-comment"># Division</span>
+15 / 3
+
+<span class="code-comment"># Exponentiation</span>
+2 ^ 8
+
+<span class="code-comment"># Order of operations (PEMDAS)</span>
+(5 + 3) * 2</div>
+
+            <div class="activity-box">
+                <h3>Try the Calculator!</h3>
+                <p>Enter a mathematical expression and see the result:</p>
+                <input type="text" class="interactive-input" id="calcInput" placeholder="Try: (10 + 5) * 2">
+                <button class="try-button" onclick="calculateExpression()">Calculate</button>
+                <div class="output-box" id="calcOutput"></div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Your First R Script -->
+        <div class="slide">
+            <span class="slide-number">Section 4</span>
+            <h1 class="slide-title">Your First R Script</h1>
+            
+            <p>Scripts are files where you save your R code. They're essential for reproducible research!</p>
+
+            <h3>Creating a New Script</h3>
+            <ol>
+                <li>File → New File → R Script (or press <code>Ctrl/Cmd + Shift + N</code>)</li>
+                <li>Write your code in the script editor</li>
+                <li>Save it: File → Save As... (give it a .R extension)</li>
+            </ol>
+
+            <h3>Running Code in Scripts</h3>
+            <div class="code-block"><span class="code-comment"># To run a single line: place cursor on the line and press Ctrl/Cmd + Enter</span>
+
+<span class="code-comment"># To run multiple lines: highlight them and press Ctrl/Cmd + Enter</span>
+
+<span class="code-comment"># To run entire script: press Ctrl/Cmd + Shift + Enter</span>
+
+print(<span class="code-string">"Hello, Tulane!"</span>)</div>
+
+            <h3>The Almighty # Hashtag</h3>
+            <p>The <code>#</code> symbol creates comments. R ignores everything after # on that line.</p>
+            
+            <div class="code-block"><span class="code-comment"># This is a comment - R won't run this</span>
+
+x <span class="code-keyword">&lt;-</span> <span class="code-number">10</span>  <span class="code-comment"># This part runs, this part doesn't</span></div>
+
+            <div class="tip-box">
+                <strong>Pro Tip:</strong> Comment your code generously! Your future self (and collaborators) will thank you. Explain what your code does and why you made certain choices.
+            </div>
+        </div>
+
+        <!-- Slide 6: Creating Objects -->
+        <div class="slide">
+            <span class="slide-number">Section 5</span>
+            <h1 class="slide-title">Creating Objects</h1>
+            
+            <p>Objects are how we store data in R. Use the assignment operator <code>&lt;-</code> to create them:</p>
+
+            <div class="code-block"><span class="code-comment"># Create a numeric object</span>
+my_number <span class="code-keyword">&lt;-</span> <span class="code-number">42</span>
+
+<span class="code-comment"># Create a character/string object</span>
+my_name <span class="code-keyword">&lt;-</span> <span class="code-string">"Tulane"</span>
+
+<span class="code-comment"># View the object</span>
+my_number
+my_name</div>
+
+            <h3>Important Rules for Object Names:</h3>
+            <ul>
+                <li>✅ Can contain letters, numbers, underscores, and periods</li>
+                <li>✅ Must start with a letter</li>
+                <li>❌ Cannot contain spaces</li>
+                <li>❌ Cannot start with a number</li>
+                <li>❌ Case sensitive! (<code>Name</code> ≠ <code>name</code>)</li>
+            </ul>
+
+            <div class="activity-box">
+                <h3>Create Your Own Object!</h3>
+                <p>Try creating an object with your name:</p>
+                <input type="text" class="interactive-input" id="nameInput" placeholder='Try: my_name <- "Your Name"'>
+                <button class="try-button" onclick="createObject()">Create Object</button>
+                <div class="output-box" id="objectOutput"></div>
+            </div>
+
+            <div class="note-box">
+                <strong>Overwriting Objects:</strong> If you assign a new value to an existing object name, the old value is gone forever! R doesn't warn you about this.
+            </div>
+        </div>
+
+        <!-- Slide 7: Vectors -->
+        <div class="slide">
+            <span class="slide-number">Section 6</span>
+            <h1 class="slide-title">Vectors, Functions, & Help</h1>
+            
+            <h3>Vectors</h3>
+            <p>Vectors are collections of values. Use <code>c()</code> to create them:</p>
+
+            <div class="code-block"><span class="code-comment"># Numeric vector</span>
+ages <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-number">23, 45, 19, 67, 32</span>)
+
+<span class="code-comment"># Character vector</span>
+cities <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-string">"New Orleans"</span>, <span class="code-string">"Baton Rouge"</span>, <span class="code-string">"Lafayette"</span>)
+
+<span class="code-comment"># Logical vector</span>
+passed <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-keyword">TRUE</span>, <span class="code-keyword">TRUE</span>, <span class="code-keyword">FALSE</span>, <span class="code-keyword">TRUE</span>)</div>
+
+            <h3>Function Examples</h3>
+            <div class="code-block"><span class="code-comment"># Calculate mean</span>
+<span class="code-keyword">mean</span>(ages)
+
+<span class="code-comment"># Calculate sum</span>
+<span class="code-keyword">sum</span>(ages)
+
+<span class="code-comment"># Get length</span>
+<span class="code-keyword">length</span>(cities)
+
+<span class="code-comment"># Find maximum</span>
+<span class="code-keyword">max</span>(ages)</div>
+
+            <h3>Getting Help</h3>
+            <div class="code-block"><span class="code-comment"># View function documentation</span>
+?mean
+
+<span class="code-comment"># Search for functions</span>
+??<span class="code-string">"standard deviation"</span></div>
+
+            <div class="tip-box">
+                <strong>Cleaning Your Environment:</strong> Use <code>rm(object_name)</code> to remove specific objects, or click the broom icon in the Environment pane to clear everything!
+            </div>
+        </div>
+
+        <!-- Slide 8: Data Frames -->
+        <div class="slide">
+            <span class="slide-number">Section 7</span>
+            <h1 class="slide-title">Data Frames</h1>
+            
+            <p>Data frames are like spreadsheets in R - they organize data in rows and columns.</p>
+
+            <h3>Creating a Data Frame</h3>
+            <div class="code-block"><span class="code-comment"># Create vectors</span>
+species <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-string">"Robin"</span>, <span class="code-string">"Sparrow"</span>, <span class="code-string">"Cardinal"</span>)
+count <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-number">12, 8, 15</span>)
+location <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-string">"Campus"</span>, <span class="code-string">"Park"</span>, <span class="code-string">"Garden"</span>)
+
+<span class="code-comment"># Combine into data frame</span>
+bird_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">data.frame</span>(species, count, location)</div>
+
+            <h3>Viewing Data</h3>
+            <div class="code-block"><span class="code-comment"># View entire data frame</span>
+bird_data
+
+<span class="code-comment"># View first few rows</span>
+<span class="code-keyword">head</span>(bird_data)
+
+<span class="code-comment"># View structure</span>
+<span class="code-keyword">str</span>(bird_data)
+
+<span class="code-comment"># View in spreadsheet format</span>
+<span class="code-keyword">View</span>(bird_data)</div>
+
+            <h3>Importing Data</h3>
+            <div class="code-block"><span class="code-comment"># Read CSV file</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read.csv</span>(<span class="code-string">"path/to/your/file.csv"</span>)
+
+<span class="code-comment"># For Windows users, use forward slashes or double backslashes:</span>
+<span class="code-comment"># "C:/Users/Name/Desktop/data.csv"</span>
+<span class="code-comment"># or "C:\\Users\\Name\\Desktop\\data.csv"</span></div>
+        </div>
+
+        <!-- Slide 9: Importing Your Own Data -->
+        <div class="slide">
+            <span class="slide-number">Section 8</span>
+            <h1 class="slide-title">Importing Your Own Data</h1>
+            
+            <p>There are multiple ways to import your data into RStudio. Let's explore the most common methods!</p>
+
+            <h3>Method 1: Using the Import Dataset Button (Easiest!)</h3>
+            <div style="background: linear-gradient(135deg, #E8F8F0, #D1F2E1); padding: 1.5rem; border-radius: 12px; margin: 1rem 0;">
+                <ol style="font-size: 1.05rem; line-height: 1.8;">
+                    <li><strong>Click:</strong> Environment pane → "Import Dataset" button</li>
+                    <li><strong>Choose:</strong> "From Text (base)" for CSV files or "From Excel" for Excel files</li>
+                    <li><strong>Browse:</strong> Navigate to your file location</li>
+                    <li><strong>Preview:</strong> Check that the data looks correct</li>
+                    <li><strong>Import:</strong> Click "Import" button</li>
+                </ol>
+            </div>
+
+            <div class="tip-box">
+                <strong>Pro Tip:</strong> After importing via the button, check the Console! RStudio shows you the code it used. Copy this code to your script for reproducibility!
+            </div>
+
+            <h3>Method 2: Using Code for CSV Files</h3>
+            <div class="code-block"><span class="code-comment"># Basic CSV import</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read.csv</span>(<span class="code-string">"filename.csv"</span>)
+
+<span class="code-comment"># With full file path (Windows)</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read.csv</span>(<span class="code-string">"C:/Users/YourName/Desktop/data.csv"</span>)
+
+<span class="code-comment"># With full file path (Mac)</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read.csv</span>(<span class="code-string">"/Users/YourName/Desktop/data.csv"</span>)
+
+<span class="code-comment"># Specify that first row contains column names</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read.csv</span>(<span class="code-string">"data.csv"</span>, <span class="code-keyword">header</span> = <span class="code-keyword">TRUE</span>)</div>
+
+            <h3>Method 3: Using Code for Excel Files</h3>
+            <div class="code-block"><span class="code-comment"># First, install the readxl package (only do this once!)</span>
+<span class="code-keyword">install.packages</span>(<span class="code-string">"readxl"</span>)
+
+<span class="code-comment"># Load the package (do this every session)</span>
+<span class="code-keyword">library</span>(readxl)
+
+<span class="code-comment"># Read an Excel file</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read_excel</span>(<span class="code-string">"data.xlsx"</span>)
+
+<span class="code-comment"># Read a specific sheet by name</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read_excel</span>(<span class="code-string">"data.xlsx"</span>, <span class="code-keyword">sheet</span> = <span class="code-string">"Sheet1"</span>)
+
+<span class="code-comment"># Read a specific sheet by number</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read_excel</span>(<span class="code-string">"data.xlsx"</span>, <span class="code-keyword">sheet</span> = <span class="code-number">2</span>)</div>
+
+            <div class="note-box">
+                <strong>Important File Path Rules:</strong><br>
+                • <strong>Windows:</strong> Use forward slashes <code>/</code> or double backslashes <code>\\</code><br>
+                • <strong>Wrong:</strong> <code>"C:\Users\Name\data.csv"</code> ❌<br>
+                • <strong>Right:</strong> <code>"C:/Users/Name/data.csv"</code> ✅<br>
+                • <strong>Also Right:</strong> <code>"C:\\Users\\Name\\data.csv"</code> ✅
+            </div>
+
+            <div class="activity-box">
+                <h3>Common Issues & Solutions</h3>
+                <table style="width: 100%; margin-top: 1rem;">
+                    <tr>
+                        <th style="width: 40%;">Problem</th>
+                        <th>Solution</th>
+                    </tr>
+                    <tr>
+                        <td>"Cannot find file"</td>
+                        <td>Check your file path is correct, or use <code>setwd()</code> to set working directory</td>
+                    </tr>
+                    <tr>
+                        <td>Column names are weird</td>
+                        <td>Use <code>header = TRUE</code> or <code>col_names = TRUE</code> parameter</td>
+                    </tr>
+                    <tr>
+                        <td>Excel file won't load</td>
+                        <td>Make sure you've installed and loaded the readxl package first!</td>
+                    </tr>
+                    <tr>
+                        <td>Data looks messy</td>
+                        <td>Check your original file - make sure the first row is headers, no empty rows at top</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Setting Your Working Directory</h3>
+            <p>The working directory is where R looks for files by default. This makes file paths shorter!</p>
+            <div class="code-block"><span class="code-comment"># See current working directory</span>
+<span class="code-keyword">getwd</span>()
+
+<span class="code-comment"># Set working directory to your Desktop (Windows)</span>
+<span class="code-keyword">setwd</span>(<span class="code-string">"C:/Users/YourName/Desktop"</span>)
+
+<span class="code-comment"># Set working directory to your Desktop (Mac)</span>
+<span class="code-keyword">setwd</span>(<span class="code-string">"/Users/YourName/Desktop"</span>)
+
+<span class="code-comment"># Now you can use just the filename!</span>
+my_data <span class="code-keyword">&lt;-</span> <span class="code-keyword">read.csv</span>(<span class="code-string">"data.csv"</span>)</div>
+
+            <div class="tip-box">
+                <strong>RStudio Shortcut:</strong> Session → Set Working Directory → Choose Directory... lets you browse and set your working directory with a click!
+            </div>
+        </div>
+
+        <!-- Slide 10: Examining Data -->
+        <div class="slide">
+            <span class="slide-number">Section 9</span>
+            <h1 class="slide-title">Examine Data</h1>
+            
+            <p>After importing data, always examine it to understand its structure:</p>
+
+            <div class="code-block"><span class="code-comment"># View dimensions (rows x columns)</span>
+<span class="code-keyword">dim</span>(bird_data)
+
+<span class="code-comment"># Get column names</span>
+<span class="code-keyword">names</span>(bird_data)
+
+<span class="code-comment"># Summary statistics</span>
+<span class="code-keyword">summary</span>(bird_data)
+
+<span class="code-comment"># View first 10 rows</span>
+<span class="code-keyword">head</span>(bird_data, <span class="code-number">10</span>)
+
+<span class="code-comment"># View last 6 rows</span>
+<span class="code-keyword">tail</span>(bird_data)
+
+<span class="code-comment"># Data structure</span>
+<span class="code-keyword">str</span>(bird_data)</div>
+
+            <div class="activity-box">
+                <h3>Data Exploration Challenge</h3>
+                <p>Which function would you use to...</p>
+                <ul style="font-size: 1rem;">
+                    <li>See how many rows your dataset has? <button onclick="showAnswer('dimAnswer')" style="padding: 0.3rem 0.8rem; margin-left: 0.5rem; background: var(--tulane-green); color: white; border: none; border-radius: 5px; cursor: pointer;">Show Answer</button></li>
+                    <div id="dimAnswer" style="display: none; margin-top: 0.5rem; padding: 0.8rem; background: white; border-radius: 8px;">✅ <code>dim()</code> or <code>nrow()</code></div>
+                    
+                    <li>Get a statistical overview of all columns? <button onclick="showAnswer('summaryAnswer')" style="padding: 0.3rem 0.8rem; margin-left: 0.5rem; background: var(--tulane-green); color: white; border: none; border-radius: 5px; cursor: pointer;">Show Answer</button></li>
+                    <div id="summaryAnswer" style="display: none; margin-top: 0.5rem; padding: 0.8rem; background: white; border-radius: 8px;">✅ <code>summary()</code></div>
+                    
+                    <li>See what type of data each column contains? <button onclick="showAnswer('strAnswer')" style="padding: 0.3rem 0.8rem; margin-left: 0.5rem; background: var(--tulane-green); color: white; border: none; border-radius: 5px; cursor: pointer;">Show Answer</button></li>
+                    <div id="strAnswer" style="display: none; margin-top: 0.5rem; padding: 0.8rem; background: white; border-radius: 8px;">✅ <code>str()</code></div>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: Data Manipulation -->
+        <div class="slide">
+            <span class="slide-number">Section 10</span>
+            <h1 class="slide-title">Common Data Manipulators</h1>
+            
+            <h3>Accessing Columns</h3>
+            <div class="code-block"><span class="code-comment"># Using $ operator</span>
+bird_data$species
+
+<span class="code-comment"># Using bracket notation</span>
+bird_data[, <span class="code-string">"species"</span>]
+bird_data[, <span class="code-number">1</span>]  <span class="code-comment"># First column</span></div>
+
+            <h3>Subsetting Rows</h3>
+            <div class="code-block"><span class="code-comment"># Get specific rows</span>
+bird_data[<span class="code-number">1:3</span>, ]  <span class="code-comment"># First 3 rows</span>
+
+<span class="code-comment"># Filter based on condition</span>
+bird_data[bird_data$count > <span class="code-number">10</span>, ]
+
+<span class="code-comment"># Multiple conditions</span>
+bird_data[bird_data$count > <span class="code-number">10</span> & bird_data$location == <span class="code-string">"Campus"</span>, ]</div>
+
+            <h3>Creating New Columns</h3>
+            <div class="code-block"><span class="code-comment"># Add a new column</span>
+bird_data$observed_today <span class="code-keyword">&lt;-</span> <span class="code-keyword">c</span>(<span class="code-keyword">TRUE</span>, <span class="code-keyword">FALSE</span>, <span class="code-keyword">TRUE</span>)
+
+<span class="code-comment"># Create column based on existing data</span>
+bird_data$high_count <span class="code-keyword">&lt;-</span> bird_data$count > <span class="code-number">10</span></div>
+
+            <div class="note-box">
+                <strong>Logical Operators:</strong><br>
+                <code>==</code> equal to | <code>!=</code> not equal | <code>&gt;</code> greater than | <code>&lt;</code> less than<br>
+                <code>&amp;</code> AND | <code>|</code> OR | <code>!</code> NOT
+            </div>
+        </div>
+
+        <!-- Slide 12: Dealing with NA Values -->
+        <div class="slide">
+            <span class="slide-number">Section 11</span>
+            <h1 class="slide-title">Dealing with Missing Data (NA)</h1>
+            
+            <p>Missing data is represented as <code>NA</code> in R. Here's how to handle it:</p>
+
+            <h3>Identifying Missing Values</h3>
+            <div class="code-block"><span class="code-comment"># Check if values are missing</span>
+<span class="code-keyword">is.na</span>(bird_data$count)
+
+<span class="code-comment"># Count missing values</span>
+<span class="code-keyword">sum</span>(<span class="code-keyword">is.na</span>(bird_data$count))
+
+<span class="code-comment"># Find rows with any NA</span>
+bird_data[!<span class="code-keyword">complete.cases</span>(bird_data), ]</div>
+
+            <h3>Handling Missing Values</h3>
+            <div class="code-block"><span class="code-comment"># Remove rows with any NA</span>
+bird_data_clean <span class="code-keyword">&lt;-</span> <span class="code-keyword">na.omit</span>(bird_data)
+
+<span class="code-comment"># Remove NA from specific calculations</span>
+<span class="code-keyword">mean</span>(bird_data$count, <span class="code-keyword">na.rm</span> = <span class="code-keyword">TRUE</span>)</div>
+
+            <div class="tip-box">
+                <strong>Important:</strong> <code>na.omit()</code> removes entire rows with any NA value. This can throw away a lot of useful data! Consider handling NA values column by column when appropriate.
+            </div>
+
+            <div class="activity-box">
+                <h3>Missing Data Quiz</h3>
+                <p>What does <code>na.rm = TRUE</code> do in functions like <code>mean()</code>?</p>
+                <button onclick="showAnswer('naAnswer')" class="try-button">Show Answer</button>
+                <div id="naAnswer" class="output-box">
+                    It tells the function to remove NA values before calculating. Without it, if your data has any NA values, the result will be NA!
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Exporting Data -->
+        <div class="slide">
+            <span class="slide-number">Section 12</span>
+            <h1 class="slide-title">Exporting Data</h1>
+            
+            <p style="font-size: 1.3rem; color: var(--success); font-weight: 700;">🎉 Congratulations! You've made it to the end! 🎉</p>
+
+            <p>Now let's save your processed data:</p>
+
+            <div class="code-block"><span class="code-comment"># Export to CSV</span>
+<span class="code-keyword">write.csv</span>(bird_data_clean, 
+          <span class="code-keyword">file</span> = <span class="code-string">"C:/Users/Your Username/Desktop/bird_data_output.csv"</span>,
+          <span class="code-keyword">row.names</span> = <span class="code-keyword">FALSE</span>)
+
+<span class="code-comment"># For Mac Users</span>
+<span class="code-keyword">write.csv</span>(bird_data_clean, 
+          <span class="code-keyword">file</span> = <span class="code-string">"Users/Your Username/Desktop/bird_data_output.csv"</span>,
+          <span class="code-keyword">row.names</span> = <span class="code-keyword">FALSE</span>)</div>
+
+            <div class="note-box">
+                <strong>⚠️ Warning:</strong> Every time you run this code, it will overwrite your saved file! To prevent accidental overwrites:
+                <ul>
+                    <li>Comment out the export line after running it</li>
+                    <li>Change the filename each time</li>
+                    <li>Or only run it in the Console, not from your script</li>
+                </ul>
+            </div>
+
+            <div style="background: linear-gradient(135deg, var(--tulane-green), var(--tulane-blue)); color: white; padding: 2rem; border-radius: 15px; margin-top: 2rem; text-align: center;">
+                <h2 style="color: white; margin-bottom: 1rem;">What's Next?</h2>
+                <p style="font-size: 1.2rem;">Continue your R journey with <strong>Intro to R Part II</strong> where we'll cover:</p>
+                <ul style="text-align: left; max-width: 600px; margin: 1rem auto;">
+                    <li>Advanced data manipulation with dplyr</li>
+                    <li>Data visualization with ggplot2</li>
+                    <li>Statistical analysis</li>
+                    <li>Best practices for reproducible research</li>
+                </ul>
+                <p style="font-size: 1.3rem; margin-top: 1.5rem;">See you there! 🚀</p>
+            </div>
+        </div>
+
+        <!-- Slide 14: Resources & Help -->
+        <div class="slide">
+            <span class="slide-number">Resources</span>
+            <h1 class="slide-title">Additional Resources</h1>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+                <div style="background: linear-gradient(135deg, #E8F4F8, #D4EAF7); padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="color: var(--tulane-blue);">📚 Official Documentation</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><a href="https://www.r-project.org/" target="_blank">R Project Website</a></li>
+                        <li><a href="https://cran.r-project.org/doc/manuals/r-release/R-intro.html" target="_blank">R Introduction Manual</a></li>
+                        <li><a href="https://www.rstudio.com/resources/cheatsheets/" target="_blank">RStudio Cheatsheets</a></li>
+                    </ul>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #E8F8F0, #D1F2E1); padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="color: var(--success);">🎓 Learning Platforms</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><a href="https://www.datacamp.com/" target="_blank">DataCamp</a></li>
+                        <li><a href="https://www.coursera.org/" target="_blank">Coursera R Courses</a></li>
+                        <li><a href="https://swirlstats.com/" target="_blank">Swirl (Learn R in R!)</a></li>
+                    </ul>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #FFF9E6, #FFF4CC); padding: 1.5rem; border-radius: 12px;">
+                    <h3 style="color: #B8860B;">💬 Community Help</h3>
+                    <ul style="font-size: 1rem;">
+                        <li><a href="https://stackoverflow.com/questions/tagged/r" target="_blank">Stack Overflow</a></li>
+                        <li><a href="https://community.rstudio.com/" target="_blank">RStudio Community</a></li>
+                        <li><a href="https://www.reddit.com/r/rstats/" target="_blank">r/rstats Subreddit</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>Tulane Library Resources:</strong> Visit the Howard-Tilton Memorial Library for:
+                <ul>
+                    <li>One-on-one research consultations</li>
+                    <li>Workshops and training sessions</li>
+                    <li>Access to statistical software and datasets</li>
+                    <li>Data management and visualization support</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem; padding: 2rem; background: var(--light-bg); border-radius: 12px;">
+                <p style="font-size: 1.2rem; color: var(--tulane-green); font-weight: 700;">Questions? Contact Kay P Maye</p>
+                <p style="font-size: 1.1rem; margin-top: 0.5rem;">Scholarly Engagement Librarian</p>
+                <p style="font-size: 1.1rem; margin-top: 0.3rem;">kmaye@tulane.edu</p>
+                <p style="font-size: 0.95rem; margin-top: 1rem; font-style: italic; color: #666;">Content originally created by Mike Ellis, PhD Candidate, Ecology & Evolutionary Biology</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide Menu -->
+    <div class="slide-menu" id="slideMenu">
+        <h2>Navigation Menu</h2>
+        <div class="menu-item current" onclick="goToSlide(1)">
+            <span class="menu-item-number">1.</span> Title & Introduction
+        </div>
+        <div class="menu-item" onclick="goToSlide(2)">
+            <span class="menu-item-number">2.</span> Download R & RStudio
+        </div>
+        <div class="menu-item" onclick="goToSlide(3)">
+            <span class="menu-item-number">3.</span> Navigating RStudio
+        </div>
+        <div class="menu-item" onclick="goToSlide(4)">
+            <span class="menu-item-number">4.</span> Console Calculator
+        </div>
+        <div class="menu-item" onclick="goToSlide(5)">
+            <span class="menu-item-number">5.</span> Your First R Script
+        </div>
+        <div class="menu-item" onclick="goToSlide(6)">
+            <span class="menu-item-number">6.</span> Creating Objects
+        </div>
+        <div class="menu-item" onclick="goToSlide(7)">
+            <span class="menu-item-number">7.</span> Vectors, Functions, & Help
+        </div>
+        <div class="menu-item" onclick="goToSlide(8)">
+            <span class="menu-item-number">8.</span> Data Frames
+        </div>
+        <div class="menu-item" onclick="goToSlide(9)">
+            <span class="menu-item-number">9.</span> Importing Your Own Data
+        </div>
+        <div class="menu-item" onclick="goToSlide(10)">
+            <span class="menu-item-number">10.</span> Examining Data
+        </div>
+        <div class="menu-item" onclick="goToSlide(11)">
+            <span class="menu-item-number">11.</span> Data Manipulation
+        </div>
+        <div class="menu-item" onclick="goToSlide(12)">
+            <span class="menu-item-number">12.</span> Missing Data (NA)
+        </div>
+        <div class="menu-item" onclick="goToSlide(13)">
+            <span class="menu-item-number">13.</span> Exporting Data
+        </div>
+        <div class="menu-item" onclick="goToSlide(14)">
+            <span class="menu-item-number">14.</span> Resources & Help
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="previousSlide()" title="Previous Slide">←</button>
+        <button class="nav-btn" onclick="nextSlide()" title="Next Slide">→</button>
+    </div>
+
+    <div class="slide-counter" id="slideCounter">1 / 14</div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 14;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            const menuItems = document.querySelectorAll('.menu-item');
+            
+            if (n > totalSlides) currentSlide = 1;
+            if (n < 1) currentSlide = totalSlides;
+            else currentSlide = n;
+            
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+            
+            menuItems.forEach(item => item.classList.remove('current'));
+            menuItems[currentSlide - 1].classList.add('current');
+            
+            document.getElementById('slideCounter').textContent = `${currentSlide} / ${totalSlides}`;
+            
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // Save progress to localStorage
+            localStorage.setItem('rIntroSlide', currentSlide);
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function goToSlide(n) {
+            showSlide(n);
+            toggleMenu(); // Close menu after selection
+        }
+
+        function toggleMenu() {
+            document.getElementById('slideMenu').classList.toggle('open');
+        }
+
+        function resetProgress() {
+            if (confirm('Reset progress and return to the beginning?')) {
+                localStorage.removeItem('rIntroSlide');
+                showSlide(1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+            if (e.key === 'Escape') {
+                const menu = document.getElementById('slideMenu');
+                if (menu.classList.contains('open')) toggleMenu();
+            }
+        });
+
+        // Calculator Activity
+        function calculateExpression() {
+            const input = document.getElementById('calcInput').value;
+            const output = document.getElementById('calcOutput');
+            
+            try {
+                // Simple evaluation (in real implementation, use a safer method)
+                const result = eval(input);
+                output.textContent = `Result: ${result}`;
+                output.classList.add('show');
+            } catch (error) {
+                output.textContent = '❌ Invalid expression. Try something like: (10 + 5) * 2';
+                output.classList.add('show');
+            }
+        }
+
+        // Object Creation Activity
+        function createObject() {
+            const input = document.getElementById('nameInput').value;
+            const output = document.getElementById('objectOutput');
+            
+            if (input.includes('<-')) {
+                output.textContent = `✅ Great! Your object has been created. In R, this would store your value and you could use it later in your code.`;
+                output.classList.add('show');
+            } else {
+                output.textContent = '💡 Hint: Use the assignment operator <- like this: my_name <- "Your Name"';
+                output.classList.add('show');
+            }
+        }
+
+        // Show Answer Function
+        function showAnswer(id) {
+            const answer = document.getElementById(id);
+            answer.style.display = 'block';
+            answer.classList.add('show');
+        }
+
+        // Load saved progress on page load
+        window.addEventListener('load', function() {
+            const savedSlide = localStorage.getItem('rIntroSlide');
+            if (savedSlide) {
+                showSlide(parseInt(savedSlide));
+            } else {
+                showSlide(1);
+            }
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('slideMenu');
+            const menuBtn = document.querySelector('.menu-btn');
+            
+            if (menu.classList.contains('open') && 
+                !menu.contains(e.target) && 
+                !e.target.classList.contains('menu-btn')) {
+                toggleMenu();
+            }
+        });
+    </script>
+</body>
+</html>
